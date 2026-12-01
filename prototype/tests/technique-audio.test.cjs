@@ -1,4 +1,4 @@
-// technique-audio 기능의 회귀 오류를 검사한다.
+// Check technique-audio behavior for regressions.
 const test=require('node:test'),assert=require('node:assert/strict');
 const {wav}=require('../dist/technique-audio.js');
 test('Separation upload keeps stereo channels and sample rate',()=>{

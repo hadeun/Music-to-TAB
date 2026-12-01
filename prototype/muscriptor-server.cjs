@@ -1,4 +1,4 @@
-// 화면 파일을 제공하고 채보·주법 요청을 로컬 Python 서버로 전달한다.
+// Serve the web app and proxy transcription and technique requests.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'dist');
 const types={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};

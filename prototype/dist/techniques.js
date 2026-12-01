@@ -1,4 +1,4 @@
-// 주법 분석을 요청하고 TAB 적용 및 후보 편집 화면을 제공한다.
+// Request technique analysis and provide candidate review and editing.
 // Automatic estimates are editable; source events and revision zero are preserved.
 const techniqueButton=document.createElement('button');
 techniqueButton.className='button';techniqueButton.textContent='Analyze techniques · experimental';

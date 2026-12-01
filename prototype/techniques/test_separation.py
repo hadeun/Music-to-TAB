@@ -1,4 +1,4 @@
-"""기타 분리 캐시와 분리 오디오의 추론 전달을 검증한다."""
+"""Verify guitar stem caching and delivery to the classifier."""
 import io,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch

@@ -1,4 +1,4 @@
-// 현재 프로토타입의 기능 안내 창을 표시한다.
+// Show the current prototype feature overview.
 // Keep the production brief distinct from this executable local prototype.
 const scopeButton = document.createElement('button');
 scopeButton.className = 'button';

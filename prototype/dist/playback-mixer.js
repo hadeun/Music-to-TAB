@@ -1,4 +1,4 @@
-// 원본 음원과 TAB 합성음을 동기화하고 재생 비율을 조절한다.
+// Synchronize original audio and TAB synthesis and control their mix.
 (function(root){
 function gains(value){const synth=Math.max(0,Math.min(100,Number(value)||0))/100;return {original:1-synth,synth};}
 if(typeof document==='undefined'){module.exports={gains};return;}

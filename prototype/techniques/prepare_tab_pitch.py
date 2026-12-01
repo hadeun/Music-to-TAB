@@ -1,4 +1,4 @@
-"""MIDI 음높이 이벤트를 연속된 분석 구간으로 묶는다."""
+"""Group MIDI pitch events into continuous analysis spans."""
 
 import json
 import math

@@ -1,4 +1,4 @@
-"""기타 음표 구간을 분리 오디오와 연결해 주법 후보를 반환하는 API."""
+"""Return technique candidates from guitar note spans and separated audio."""
 import io
 import json
 import threading

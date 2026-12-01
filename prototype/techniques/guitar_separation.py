@@ -1,4 +1,4 @@
-"""공식 HTDemucs 6s 가중치로 기타를 분리하고 결과를 캐시한다."""
+"""Separate and cache guitar audio using official HTDemucs 6s weights."""
 import hashlib,json,threading,time
 from fractions import Fraction
 from pathlib import Path

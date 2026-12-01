@@ -1,4 +1,4 @@
-"""공식 기타 분리 가중치를 내려받고 해시를 검사한다."""
+"""Download official guitar separation weights and verify their hash."""
 import hashlib,json,urllib.request
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent/'separation-models'

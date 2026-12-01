@@ -1,4 +1,4 @@
-// 브라우저 오디오를 채널 수를 유지한 PCM WAV로 변환한다.
+// Encode browser audio as PCM WAV while preserving its channels.
 (function(root){
 function wav(audio){
  const channels=audio.numberOfChannels,rate=audio.sampleRate,length=audio.length;

@@ -1,4 +1,4 @@
-// muscriptor 기능의 회귀 오류를 검사한다.
+// Check muscriptor behavior for regressions.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const text=fs.readFileSync('dist/app.js','utf8');
 const fn=text.slice(text.indexOf('function muscriptorScore('),text.indexOf('function showStudio()'));

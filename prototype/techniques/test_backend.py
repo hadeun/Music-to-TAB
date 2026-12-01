@@ -1,4 +1,4 @@
-"""모델 경로와 비활성화 설정을 검증한다."""
+"""Verify model paths and the disabled backend setting."""
 import json,tempfile,unittest
 from pathlib import Path
 import server
