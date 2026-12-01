@@ -108,7 +108,6 @@ pnpm test
 | [`prototype/muscriptor-server.cjs`](prototype/muscriptor-server.cjs) | 웹 서버와 로컬 분석 요청 전달 |
 | [`prototype/techniques/`](prototype/techniques/) | 기타 분리, 주법 추론 및 검증 코드 |
 | [기타 분리](prototype/techniques/GUITAR_SEPARATION.md) | 모델 구조, 입력 처리와 검증 범위 |
-| [제품 범위](PRODUCT_SCOPE.md) · [설계 문서](ARCHITECTURE.md) | 제품 구상 및 이전 설계 기록 |
 
 ## 모델·데이터 출처
 

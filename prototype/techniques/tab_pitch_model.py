@@ -1,4 +1,4 @@
-"""Variable-length CRNN and log-mel preprocessing."""
+"""가변 길이 CRNN 구조와 학습 때 사용한 로그 멜 변환을 정의한다."""
 from math import gcd
 from scipy.signal import resample_poly
 import torch

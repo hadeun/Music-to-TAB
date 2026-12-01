@@ -1,3 +1,4 @@
+// technique-assignment 기능의 회귀 오류를 검사한다.
 const test=require('node:test'),assert=require('node:assert/strict');const {assign,shouldDisplay}=require('../dist/technique-assignment.js');
 function score(){return {bpm:120,parts:{guitar:[{id:'n',start_tick:480,duration_ticks:480,technique:''}]},originalParts:{guitar:[{id:'n',technique:''}]}}}
 test('CRNN predictions retain model provenance on applied notes',()=>{const s=score();assign(s,{architecture:'crnn',model:'guitar-technique-crnn-transfer-v2',candidates:[{start:0,end:2,alternatives:[{label:'bend',probability:1}]}]});assert.equal(s.parts.guitar[0].techniqueSource,'auto-crnn');assert.equal(s.parts.guitar[0].techniqueModel,'guitar-technique-crnn-transfer-v2');});

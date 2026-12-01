@@ -1,6 +1,8 @@
-librosa==0.11.0
-gammatone==1.0.3
-scikit-learn>=1.6,<1.8
-torchvision
-joblib
+numpy
+scipy
+soundfile
+fastapi
+python-multipart
+uvicorn
+torchaudio
 demucs==4.0.1

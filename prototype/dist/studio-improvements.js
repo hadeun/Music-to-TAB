@@ -1,3 +1,4 @@
+// 주법 표시 필터와 악보 화면의 보조 컨트롤을 제공한다.
 // Display choices do not delete recognized events or user edits.
 const optimizeFingeringButton=document.createElement('button');optimizeFingeringButton.className='button';optimizeFingeringButton.textContent='운지 정리 / Optimize fingering';document.querySelector('.score-tools').prepend(optimizeFingeringButton);
 optimizeFingeringButton.onclick=()=>{

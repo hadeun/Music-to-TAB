@@ -1,3 +1,4 @@
+// 음원 업로드, Muscriptor 채보, TAB 편집·저장·내보내기를 연결한다.
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const OPEN=[64,59,55,50,45,40], PPQ=480, KEY='music-to-tab-muscriptor-v1';
 const clone=o=>JSON.parse(JSON.stringify(o));

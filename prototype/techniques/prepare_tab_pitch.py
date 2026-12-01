@@ -1,9 +1,7 @@
-"""Build variable-length technique examples from reviewed, audio-aligned TAB."""
+"""MIDI 음높이 이벤트를 연속된 분석 구간으로 묶는다."""
 
-import argparse
 import json
 import math
-from pathlib import Path
 
 
 def pitch_events(onsets):
@@ -96,37 +94,3 @@ def build_examples(recording, audio_duration, transition_context):
             )
         elif run["transition"]:
             raise ValueError("a labeled transition must connect two pitched TAB events")
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("annotations", type=Path)
-    parser.add_argument("output", type=Path)
-    parser.add_argument("--transition-context", type=float, default=0.15,
-                        help="seconds of audio to keep on each side of a pitch transition")
-    args = parser.parse_args()
-    if not math.isfinite(args.transition_context) or args.transition_context <= 0:
-        parser.error("--transition-context must be positive and finite")
-
-    import soundfile as sf
-
-    recordings = json.loads(args.annotations.read_text(encoding="utf-8-sig"))
-    rows = []
-    recording_ids = set()
-    for recording in recordings:
-        audio = (args.annotations.parent / recording["path"]).resolve()
-        if recording["recording_id"] in recording_ids:
-            raise ValueError(f"Duplicate recording_id: {recording['recording_id']}")
-        recording_ids.add(recording["recording_id"])
-        for row in build_examples(recording, sf.info(audio).duration, args.transition_context):
-            rows.append({**row, "path": str(audio)})
-    if not rows:
-        raise ValueError("No reviewed TAB examples found")
-    with args.output.open("x", encoding="utf-8") as stream:
-        json.dump(rows, stream, indent=2, ensure_ascii=False)
-        stream.write("\n")
-    print(f"Wrote {len(rows)} examples to {args.output}")
-
-
-if __name__ == "__main__":
-    main()

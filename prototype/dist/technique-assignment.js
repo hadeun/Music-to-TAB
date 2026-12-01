@@ -1,3 +1,4 @@
+// 주법 후보를 음표에 연결하고 자동 적용 점수와 수동 선택을 처리한다.
 (function(root){
 const symbols={bend:'b',hammer_on:'h',pull_off:'p',slide:'/',vibrato:'~',tapping:'T',alternate_picking:'AP',sweep_picking:'SP',legato:'L',palm_mute:'PM',harmonics:'NH',pinch_harmonics:'PH',normal:''};
 const minimumProbability=.70;

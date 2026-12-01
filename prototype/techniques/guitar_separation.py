@@ -1,4 +1,4 @@
-"""Official htdemucs_6s guitar-only inference, local verified weights and cached stems."""
+"""공식 HTDemucs 6s 가중치로 기타를 분리하고 결과를 캐시한다."""
 import hashlib,json,threading,time
 from fractions import Fraction
 from pathlib import Path

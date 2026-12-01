@@ -1,3 +1,4 @@
+// 음높이를 유지하며 줄·프렛 후보와 코드 간 이동 비용을 평가한다.
 (function(root){
  const OPEN=[64,59,55,50,45,40];
  // Shapes are written low E to high E; null means an unused string.

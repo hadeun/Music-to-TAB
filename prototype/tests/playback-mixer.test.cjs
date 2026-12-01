@@ -1,3 +1,4 @@
+// playback-mixer 기능의 회귀 오류를 검사한다.
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 function setup(withAudio=true){
  const element=()=>({value:0,textContent:'',classList:{add(){},toggle(){}},setAttribute(){}});

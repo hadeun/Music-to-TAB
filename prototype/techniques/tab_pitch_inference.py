@@ -1,4 +1,4 @@
-"""Apply the expanded technique classifier to Muscriptor guitar pitch spans."""
+"""기타 음표 구간의 오디오에서 주법별 점수를 계산한다."""
 
 from collections import defaultdict
 import json

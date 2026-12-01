@@ -1,3 +1,4 @@
+"""기타 분리 캐시와 분리 오디오의 추론 전달을 검증한다."""
 import io,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -28,10 +29,10 @@ class SeparationTests(unittest.TestCase):
                 return np.full((44100,2),.02,dtype='float32'),44100,{'config':{'model':'htdemucs_6s','stem':'guitar'}}
         class FakePredictor:
             classes_=np.array(['bend','vibrato']);model_id='test-crnn'
-            def predict_audio(self,windows):seen.extend(windows);return np.array([[.8,.2] for _ in windows])
+            def predict(self,audio,rate,spans):seen.append(audio);return []
         self_test=self;kind,path=server.backend_selection();key=(kind,str(path.resolve()),path.stat().st_mtime_ns)
         with patch.object(server,'separator',FakeSeparator()),patch.object(server,'bundle',FakePredictor()),patch.object(server,'loaded_key',key):
-            result=server.analyze(self.upload())
+            result=server.analyze(self.upload(), notes="[[0,1,57]]")
         self.assertEqual(result['input_source'],'separated_guitar');self.assertTrue(seen)
         # Resampling may ring at the window edges; the bulk signal must still
         # come from the .02 guitar stem, never the .8 original mix.
@@ -41,7 +42,7 @@ class SeparationTests(unittest.TestCase):
         class Broken:
             def separate(self,*args):raise RuntimeError('test failure')
         with patch.object(server,'separator',Broken()):
-            with self.assertRaises(HTTPException) as error:server.analyze(self.upload())
+            with self.assertRaises(HTTPException) as error:server.analyze(self.upload(), notes="[[0,1,57]]")
         self.assertEqual(error.exception.status_code,503);self.assertIn('original mix was not analyzed',error.exception.detail)
 
     def upload(self):

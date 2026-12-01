@@ -1,3 +1,4 @@
+// 저장된 음원을 기타 집중 모드로 다시 채보한다.
 // Re-run the real model into a new project; retain the user's existing score.
 const retryGuitarButton=document.createElement('button');retryGuitarButton.className='button';retryGuitarButton.textContent='Re-transcribe with guitar focus';document.querySelector('.song-actions').append(retryGuitarButton);
 const renderBeforeRetry=render;render=function(){renderBeforeRetry();retryGuitarButton.disabled=!project.id||!!conversion;};retryGuitarButton.disabled=!project.id;

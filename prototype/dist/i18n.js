@@ -1,3 +1,4 @@
+// 한국어·영어 문구와 브라우저의 언어 설정을 관리한다.
 (function(root){
 function detectLanguage(saved,languages,zone){
  if(saved==='ko'||saved==='en')return saved;

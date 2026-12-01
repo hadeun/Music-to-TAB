@@ -1,3 +1,4 @@
+// fingering 기능의 회귀 오류를 검사한다.
 const test=require('node:test'),assert=require('node:assert/strict');
 const {optimize,OPEN,cost,distance,movement}=require('../dist/fingering.js');
 const {rank,compare}=require('../dist/fingering.js');
