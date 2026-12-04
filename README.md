@@ -24,9 +24,9 @@ MuScriptor로 음표를 채보하고, 주법 분석을 통해 노트와 노트 �
 
 ### 준비
 
-1. NVIDIA 드라이버를 업데이트하고 Docker Desktop을 설치합니다.
-2. Docker Desktop에서 **WSL2 백엔드와 Linux 컨테이너 모드**를 사용합니다.
-3. [MuScriptor Medium](https://huggingface.co/MuScriptor/muscriptor-medium)의 이용 조건을 확인하고 모델 접근 승인을 받습니다.(허킹페이스에 로그인 해야해요)
+1. Git과 Docker Desktop을 설치하고 NVIDIA 드라이버를 업데이트합니다.
+2. Docker Desktop을 실행합니다. **WSL2·Linux 컨테이너 모드**를 사용합니다. 이미 Linux 모드라면 변경하지 않습니다.
+3. Hugging Face에 로그인해 [MuScriptor Medium](https://huggingface.co/MuScriptor/muscriptor-medium) 접근 승인을 받고, 읽기 권한 토큰을 준비합니다.
 
 ### 최초 설치
 
@@ -39,49 +39,43 @@ docker compose build
 docker compose run --rm --no-deps --entrypoint hf studio auth login
 docker compose up -d
 docker compose ps
-docker compose logs -f
 ```
 
-로그인 명령의 숨김 입력창에 Hugging Face 토큰을 입력합니다. 토큰을 소스코드나 Dockerfile에 넣지 마세요.
-접근 승인 계정으로 로그인해야 합니다. 토큰과 다운로드한 모델은 로컬 Docker 볼륨에 보관됩니다.
-첫 실행과 첫 채보에서는 모델 다운로드가 발생할 수 있습니다. 박자 추정용 보조 모델도 캐시에 저장됩니다.
-`docker compose ps`에서 `healthy`가 확인되면 [http://127.0.0.1:4181/](http://127.0.0.1:4181/)을 엽니다.
-로그 보기만 끝내려면 Ctrl+C를 누릅니다. `-d`로 시작한 서비스는 계속 실행됩니다.
+`auth login`의 입력창에 준비한 토큰을 입력합니다. 토큰을 코드에 저장하지 마세요.
+첫 실행은 모델 다운로드로 시간이 걸립니다. `healthy`가 표시되면 [http://127.0.0.1:4181/](http://127.0.0.1:4181/)을 엽니다.
 
-4181 포트를 다른 프로그램이 사용한다면 시작 전에 변경합니다.
+4181 포트가 사용 중일 때만:
 
 ```powershell
 $env:MUSIC_TAB_PORT = '4182'
 docker compose up -d
 ```
 
-이 경우 `http://127.0.0.1:4182/`로 접속합니다. 컨테이너를 재생성할 때도 같은 포트 값을 설정하세요.
-브라우저 저장소는 주소·포트별로 분리되므로 포트를 바꾸기 전에 필요한 악보를 JSON으로 내보내세요.
+`http://127.0.0.1:4182/`로 접속합니다. 업데이트할 때도 같은 포트 값을 설정하세요.
+포트를 바꾸기 전 필요한 악보는 JSON으로 내보내세요. 브라우저 저장소는 포트별로 분리됩니다.
 
 ### 다시 실행·종료·업데이트
 
 ```powershell
-# 이미 생성한 컨테이너를 기존 포트 설정으로 시작
+# Start
 docker compose start
 
-# 서비스 종료
+# Stop
 docker compose stop
 
-# 소스 업데이트 후 이미지와 컨테이너 갱신
+# Update
 git pull --ff-only
 docker compose build
 docker compose up -d
 ```
 
-`docker compose down`은 컨테이너를 제거하지만 모델 볼륨은 유지합니다.
-`docker compose down -v`는 모델·로그인 정보·기타 분리 캐시도 삭제하므로 초기화할 때만 사용합니다.
-모든 모델을 캐시한 뒤에는 `$env:HF_HUB_OFFLINE = '1'`로 Hugging Face 오프라인 모드를 사용할 수 있습니다.
-최초 다운로드가 필요한 환경에서는 이 설정을 사용하지 않습니다.
+**주의:** `docker compose down -v`는 모델과 로그인 정보까지 삭제합니다.
 
-## Docker 없이 개발 환경에서 실행하기
+<details>
+<summary>Docker 없이 실행하기 (개발용)</summary>
 
-Windows PowerShell, Node.js 24 이상, Python 3.10과 `uv`를 기준으로 합니다.
-저장소 루트에서:
+Node.js 24 이상, Python 3.10, `uv`를 설치합니다. 위 모델 접근 승인도 필요합니다.
+저장소 루트의 PowerShell에서:
 
 ```powershell
 cd prototype
@@ -96,19 +90,20 @@ uv pip install --python $py muscriptor==0.4.0 -r techniques/requirements.txt
 `prototype/`에서 아래 명령을 각각 별도 터미널에 실행합니다.
 
 ```powershell
-# 음표 채보
+# Transcription
 .\.venv-muscriptor\Scripts\muscriptor.exe serve --model medium --device cuda --port 8222
 
-# 기타 분리·주법 분석
+# Techniques
 $env:TECHNIQUE_DEVICE = 'cuda'
 .\.venv-muscriptor\Scripts\python.exe techniques/server.py
 
-# 웹 화면
+# Web UI
 node muscriptor-server.cjs
 ```
 
-별도 프런트엔드 빌드는 필요하지 않습니다. `http://127.0.0.1:4181/`에서 사용합니다.
-Docker와 직접 실행 환경의 모델 캐시는 별개입니다.
+[http://127.0.0.1:4181/](http://127.0.0.1:4181/)을 엽니다.
+
+</details>
 
 ## 처리와 저장 방식
 
