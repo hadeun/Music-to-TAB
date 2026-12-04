@@ -1,0 +1,26 @@
+name: music-to-tab-local
+services:
+  studio:
+    image: music-to-tab-local:nvidia
+    build: .
+    platform: linux/amd64
+    environment:
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
+    ports:
+      - "127.0.0.1:${MUSIC_TAB_PORT:-4181}:4181"
+    volumes:
+      - model-cache:/data/huggingface
+      - guitar-cache:/data/guitar-cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    init: true
+    shm_size: 1gb
+    stop_grace_period: 40s
+volumes:
+  model-cache:
+  guitar-cache:

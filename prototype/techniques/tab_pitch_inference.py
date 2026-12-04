@@ -3,6 +3,7 @@
 from collections import defaultdict
 import json
 import math
+import os
 
 import numpy as np
 import torch
@@ -45,6 +46,8 @@ class Predictor:
         self.classes_ = checkpoint["classes"]
         self.model = SpanCRNN(self.classes_).eval()
         self.model.load_state_dict(checkpoint["state_dict"])
+        self.device = torch.device(os.environ.get("TECHNIQUE_DEVICE", "cpu"))
+        self.model.to(self.device)
         self.transform = mel_transform()
 
     @torch.inference_mode()
@@ -62,7 +65,7 @@ class Predictor:
                 continue
             spectra = [spec for _, _, spec in batch]
             lengths = torch.tensor([len(spec) for spec in spectra])
-            scores = self.model(pad_sequence(spectra, batch_first=True), lengths).sigmoid().tolist()
+            scores = self.model(pad_sequence(spectra, batch_first=True).to(self.device), lengths).sigmoid().cpu().tolist()
             for (start, end, _), row in zip(batch, scores):
                 ranked = sorted(
                     ({"label": label, "probability": score} for label, score in zip(self.classes_, row)),

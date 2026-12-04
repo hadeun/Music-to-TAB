@@ -20,4 +20,4 @@ http.createServer((req,res)=>{
  const filename=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
  if(!filename.startsWith(root+path.sep)||/transcription-worker|\/model\/|\/wasm\//.test(filename)){res.writeHead(404);return res.end('Not found');}
  fs.readFile(filename,(err,bytes)=>{res.writeHead(err?404:200,{'Content-Type':types[path.extname(filename)]||'application/octet-stream','Cache-Control':'no-store'});res.end(err?'Not found':bytes)});
-}).listen(4181,'127.0.0.1',()=>console.log('http://127.0.0.1:4181/'));
+}).listen(4181,process.env.HOST||'127.0.0.1',()=>console.log('http://127.0.0.1:4181/'));

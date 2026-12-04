@@ -1,5 +1,5 @@
 """Separate and cache guitar audio using official HTDemucs 6s weights."""
-import hashlib,json,threading,time
+import hashlib,json,threading,time,os
 from fractions import Fraction
 from pathlib import Path
 import numpy as np,soundfile as sf,torch
@@ -11,7 +11,7 @@ CONFIG={'model':'htdemucs_6s','stem':'guitar','checkpoint_sha256':EXPECTED_SHA,'
 
 class GuitarSeparator:
     def __init__(self,cache=None,device=None):
-        self.cache=Path(cache or ROOT/'separated-guitar-cache');self.device=device or ('cuda' if torch.cuda.is_available() else 'cpu')
+        self.cache=Path(cache or os.environ.get('GUITAR_CACHE_DIR') or ROOT/'separated-guitar-cache');self.device=device or ('cuda' if torch.cuda.is_available() else 'cpu')
         self.model=None;self.lock=threading.Lock()
 
     def _load(self):
