@@ -20,6 +20,55 @@ MuScriptor로 음표를 채보하고, 주법 분석을 통해 노트와 노트 �
 현재 주법 가중치의 분류 대상은 얼터네이트 피킹, 벤딩, 해머링온, 레가토, 팜뮤트,
 풀링오프, 슬라이드, 스윕 피킹, 태핑, 비브라토입니다.
 
+#실제 실행
+
+실행환경은 라이젠7 250, rtx5060 laptop, ddr5 16gb입니다.
+테스트를 위해 실제 일렉기타로 연주해보고 한번 입력값으로 넣어볼 수 있도록 mp3파일도 첨부합니다.
+
+실제 연주1
+
+
+
+
+
+
+
+
+
+
+https://github.com/user-attachments/assets/a2ca5adc-bcaf-48c7-8e9b-9672b9e14695
+
+
+mp3 파일
+[LiveForeverSolo.mp3](https://github.com/user-attachments/files/35877762/LiveForeverSolo.mp3)
+
+
+실제 연주2
+
+
+https://github.com/user-attachments/assets/d2555de4-c5ab-448a-ab10-afbfd7ba8cb2
+
+
+mp3 파일
+[BasketCase.mp3](https://github.com/user-attachments/files/35877758/BasketCase.mp3)
+
+
+
+실제 연주3
+
+https://github.com/user-attachments/assets/af539192-2dc0-4137-a8be-3e924b245122
+
+
+
+
+mp3 파일
+[TornadoOfSoul.mp3](https://github.com/user-attachments/files/35877765/TornadoOfSoul.mp3)
+
+
+
+
+
+
 ## Docker로 실행하기 — Windows + NVIDIA
 
 ### 준비
