@@ -9,7 +9,7 @@ import numpy as np
 import torch
 from torch.nn.utils.rnn import pad_sequence
 
-from prepare_tab_pitch import build_examples, pitch_events
+from pitch_spans import build_spans, pitch_events
 from tab_pitch_model import CONFIG, SpanCRNN, log_mel, mel_transform
 
 MODEL_ID = "guitar-technique-tab-pitch-expanded"
@@ -33,9 +33,7 @@ def spans_from_notes(notes_json, duration):
     events, end = pitch_events(onsets)
     if not events:
         raise ValueError("No Muscriptor guitar notes overlap the audio.")
-    recording = {"song_id": "inference", "recording_id": "inference",
-                 "permission_ref": "inference", "events": events, "end": end}
-    return list(build_examples(recording, duration, 0.15))
+    return list(build_spans(events, end, duration))
 
 
 class Predictor:

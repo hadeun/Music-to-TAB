@@ -2,3 +2,12 @@
 **/__pycache__/
 .env
 .env.*
+**/.secrets/
+**/*.dpapi
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+.DS_Store
+Thumbs.db
+desktop.ini
