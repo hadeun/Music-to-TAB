@@ -1,19 +1,21 @@
 # Music to Tab
 
-기타 음원에서 편집 가능한 TAB을 만드는 **로컬 실행 프로그램**입니다.
-MuScriptor로 음표를 채보하고, 필요할 때 기타 분리 음원에서 연주 주법을 분석합니다.
+일렉트리 기타가 들어간 음원을 통해 편집 가능한 TAB을 만드는 **로컬 실행 프로그램**입니다.
+사실 음원파일을 통해 tab악보를 출력하는 기능을 하는 소프트웨어가 이미 여럿 존재해서 진짜 이루고 싶었던 건 '어떤 주법이 사용되었는가?'를 분류하는 것이었지만 만족스럽진 못합니다.. 
+그리고 가능하면 쉽게 접근해볼 수 있게 웹서버도 열어볼려고 했는데 추론 모델을 올릴 GPU 서버의 비용이 생각보다 높아서 시간이 좀 필요합니다. (20261204기준 대략 1주일 후에는 웹서버를 열어보겠습니다.)
+MuScriptor로 음표를 채보하고, 주법 분석을 통해 노트와 노트 사이 구간의 주법을 표시합니다(실험적 기능).
 현재 Docker 실행 대상은 **Windows + NVIDIA GPU + Docker Desktop WSL2**입니다.
+
 
 ## 기능
 
-- **음원 채보:** MP3·WAV·M4A, 최대 100 MiB·5분. 브라우저에서 디코딩한 음원을 MuScriptor Medium에 전달합니다.
-- **구성 악기 선택:** 기타 단독·전체 믹스·악기 직접 선택으로 채보 조건을 지정합니다.
-- **TAB 생성·운지 정리:** 표준 튜닝 6현 기타에 음표를 배치합니다. 프렛 차이, 줄 간격, 앞뒤 이동 거리와 시간 간격을 고려해 운지를 비교합니다.
-- **주법 분석:** HTDemucs `htdemucs_6s`로 기타를 분리하고, MuScriptor 음표의 음높이 변경 구간별로 CRNN을 실행합니다.
-- **후보 편집:** 주법 점수가 **70% 이상**인 후보를 자동 적용합니다. 사용자가 다른 후보나 주법 없음으로 변경하고 표시할 기호를 선택할 수 있습니다.
-- **연습·수정:** 원본과 TAB 합성음의 재생 비율·속도를 조절하고, 음높이·줄·프렛·시작 시점·길이·주법을 편집합니다.
-- **내보내기:** MIDI·악보 JSON 저장, 브라우저 인쇄를 통한 PDF 출력. MIDI에는 편집한 음표를 반영하며 주법 기호는 포함하지 않습니다.
-- **한국어·영어:** 초기 언어를 지역·시간대 설정에 따라 선택하고 화면에서 변경할 수 있습니다.
+- **음원 채보:** MP3·WAV·M4A, 최대 100 MiB·5분. 브라우저에서 디코딩한 음원을 MuScriptor Medium에 전달
+- **구성 악기 선택:** 구성악기를 정확히 지정해주면 Muscriptor가 악보를 정확히 전사할 확률이 높아져요
+- **TAB 악보 생성:** 표준 튜닝 6현 기타에 음표를 배치합니다. 프렛 차이, 줄 간격, 앞뒤 이동 거리와 시간 간격을 고려해 추론한 노트값을 표현 가능한 운지 후보들 중 최적을 출력(동일한 코드를 표현하는 여러 운지법 중 직전, 다음 운지와 비교해서 가장 최적의 운지법으로 표현)
+- **주법 분석:** HTDemucs `htdemucs_6s`로 기타 오디오를 분리하고, MuScriptor로 추론한 음표의 음높이 변경 구간별로 CRNN을 실행(대부분의 기타 주법 (ex)해머링, 풀링오프, 벤딩 등)은 주법이 이루어지는 시간동안 무조건 음높이 변화가 있다는 점에서 아이디어를 얻음)
+- **후보 편집:** 후보 주법 중 점수가 **70% 이상**인 후보를 자동 적용, 사용자가 나중에 다른 후보나 직접 변경 가능
+- **연습·수정:** 원본과 TAB 합성음의 재생 비율·속도를 조절하고, 음높이·줄·프렛·시작 시점·길이·주법을 편집 가능
+- **내보내기:** MIDI·악보 JSON 저장, 브라우저 인쇄를 통한 PDF 출력. MIDI에는 편집한 음표를 반영하며 주법 기호는 포함하지 않음
 
 현재 주법 가중치의 분류 대상은 얼터네이트 피킹, 벤딩, 해머링온, 레가토, 팜뮤트,
 풀링오프, 슬라이드, 스윕 피킹, 태핑, 비브라토입니다.
@@ -24,11 +26,7 @@ MuScriptor로 음표를 채보하고, 필요할 때 기타 분리 음원에서 �
 
 1. NVIDIA 드라이버를 업데이트하고 Docker Desktop을 설치합니다.
 2. Docker Desktop에서 **WSL2 백엔드와 Linux 컨테이너 모드**를 사용합니다.
-3. [MuScriptor Medium](https://huggingface.co/MuScriptor/muscriptor-medium)의 이용 조건을 확인하고 모델 접근 승인을 받습니다.
-
-CUDA 런타임과 Python 패키지는 이미지에 포함됩니다. Windows에 별도의 Python 환경을 설치할 필요는 없습니다.
-Docker 이미지·빌드 캐시·모델을 저장할 충분한 디스크 공간이 필요합니다.
-모든 NVIDIA GPU에서의 실행이나 특정 VRAM 용량에서의 처리를 보장하지는 않습니다.
+3. [MuScriptor Medium](https://huggingface.co/MuScriptor/muscriptor-medium)의 이용 조건을 확인하고 모델 접근 승인을 받습니다.(허킹페이스에 로그인 해야해요)
 
 ### 최초 설치
 
@@ -172,11 +170,9 @@ Windows WSL2·NVIDIA 환경에서 컨테이너 빌드, CUDA 연산, 모델 캐�
 
 ## 모델·학습 데이터 출처
 
-공개본은 추론 코드와 주법 모델 가중치를 제공합니다. 학습 데이터 원본과 학습 실행 코드는 포함하지 않습니다.
+공개본은 추론 코드와 주법 모델 가중치를 제공합니다.
 
 - [MuScriptor Medium](https://huggingface.co/MuScriptor/muscriptor-medium): 음표·MIDI 채보 모델. 가중치는 CC BY-NC 4.0과 모델 페이지의 별도 이용 조건을 따릅니다.
 - [Demucs](https://github.com/facebookresearch/demucs): 공식 `htdemucs_6s` 기타 분리 모델.
-- 주법 가중치의 학습 자료로 고지한 데이터셋: [Guitar Style Dataset](https://github.com/magcil/guitar_style_dataset), [Guitar-TECHS](https://zenodo.org/records/14963133), [EGSet12](https://zenodo.org/records/11406378), [GuitarSet](https://zenodo.org/records/3371780), [EG-IPT](https://zenodo.org/records/15205644).
+- 주법 가중치의 학습 자료로 사용한 데이터셋: [Guitar Style Dataset](https://github.com/magcil/guitar_style_dataset), [Guitar-TECHS](https://zenodo.org/records/14963133), [EGSet12](https://zenodo.org/records/11406378), [GuitarSet](https://zenodo.org/records/3371780), [EG-IPT](https://zenodo.org/records/15205644).
 
-데이터별 이용 조건과 원저작자 표기는 각 배포처를 확인하세요.
-저장소의 `LICENSE`와 `prototype/techniques/DATASET-LICENSE.txt`는 유지합니다.
