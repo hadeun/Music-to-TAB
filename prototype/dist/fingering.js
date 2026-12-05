@@ -49,6 +49,25 @@
   const standard=power&&[5,6].includes(sorted[0].string)&&sorted[1].string===sorted[0].string-1&&sorted[2].string===sorted[0].string-2&&sorted[1].fret===sorted[0].fret+2&&sorted[2].fret===sorted[0].fret+2;
   return {violation:Math.max(0,r[1]-4),score:r[1]*2+r[2]*2+(power&&!standard?8:0)+(chordMatch(notes)?-1:0)+(position===24&&notes.every(n=>!n.fret)?0:position*.1)};
  }
+ // A later attack on a string ends its previous note, including playback timing.
+ function truncateSustains(input,options={}){
+  const bpm=Number.isFinite(options.bpm)&&options.bpm>0?options.bpm:120;
+  const ppq=Number.isFinite(options.ppq)&&options.ppq>0?options.ppq:480;
+  const output=input.map(n=>({...n})),last=new Map();
+  for(const n of [...output].sort((a,b)=>a.start_tick-b.start_tick)){
+   const previous=last.get(n.string);
+   if(previous&&previous.start_tick<n.start_tick&&previous.start_tick+previous.duration_ticks>n.start_tick){
+    previous.duration_ticks=n.start_tick-previous.start_tick;
+    if(Number.isFinite(previous.duration_seconds)){
+     const tickDuration=previous.duration_ticks*60/bpm/ppq;
+     const exactDuration=Number.isFinite(n.start_seconds)&&Number.isFinite(previous.start_seconds)?n.start_seconds-previous.start_seconds:tickDuration;
+     previous.duration_seconds=Math.min(previous.duration_seconds,exactDuration>0?exactDuration:tickDuration);
+    }
+   }
+   last.set(n.string,n);
+  }
+  return output;
+ }
  function optimize(input,options={}){
   const bpm=Number.isFinite(options.bpm)&&options.bpm>0?options.bpm:120;
   const ppq=Number.isFinite(options.ppq)&&options.ppq>0?options.ppq:480;
@@ -58,10 +77,11 @@
    const start=notes[i].start_tick;let end=i+1;while(end<notes.length&&notes[end].start_tick===start)end++;
    const group=notes.slice(i,end),next=new Map();
    for(const state of beam){
-    const active=state.active.filter(n=>n.start_tick+n.duration_ticks>start),used=new Set(active.map(n=>n.string));
+    const active=state.active.filter(n=>n.start_tick+n.duration_ticks>start),used=new Set();
     let found=false;
     function emit(chosen){
-     found=true;const sounding=[...active,...chosen],local=shape(sounding);
+     found=true;const attacked=new Set(chosen.map(n=>n.string));
+     const sounding=[...active.filter(n=>!attacked.has(n.string)),...chosen],local=shape(sounding);
      const seconds=state.time===null?Infinity:(start-state.time)*60/bpm/ppq;
      const candidate={active:sounding,previous:sounding,time:start,score:state.score+local.score+movementBurden(state.previous,sounding,seconds),violation:state.violation+local.violation,parent:state,group:chosen};
      const key=sounding.map(n=>n.id+':'+n.string).join('|'),old=next.get(key);
@@ -74,16 +94,16 @@
      for(const c of candidates){if(used.has(c.string))continue;used.add(c.string);search(index+1,[...chosen,{...n,...c}]);used.delete(c.string);}
     }
     search(0,[]);
-    // An original assignment is feasible only if it does not collide with held notes.
-    if(!found&&group.every(n=>!used.has(n.string))&&new Set(group.map(n=>n.string)).size===group.length)emit(group);
+    // Later attacks may reuse held strings; simultaneous attacks still need distinct strings.
+    if(!found&&new Set(group.map(n=>n.string)).size===group.length)emit(group);
    }
-   if(!next.size)return input.map(n=>({...n}));
+   if(!next.size)return truncateSustains(input,{bpm,ppq});
    beam=[...next.values()].sort((a,b)=>a.violation-b.violation||a.score-b.score).slice(0,32);
    i=end;
   }
   if(!notes.length)return [];
   const assignments=new Map();for(let state=beam[0];state;state=state.parent)for(const n of state.group)assignments.set(n.id,n);
-  return input.map(n=>({...assignments.get(n.id)}));
+  return truncateSustains(input.map(n=>({...assignments.get(n.id)})),{bpm,ppq});
  }
- const api={optimize,cost,rank,compare,OPEN,distance,movement,movementBurden};if(typeof module!=='undefined')module.exports=api;else root.GuitarFingering=api;
+ const api={optimize,truncateSustains,cost,rank,compare,OPEN,distance,movement,movementBurden};if(typeof module!=='undefined')module.exports=api;else root.GuitarFingering=api;
 })(globalThis);

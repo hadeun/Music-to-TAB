@@ -58,12 +58,13 @@ async function startConversion(file,samples,metadata){
  finally{conversion=null}
 }
 function muscriptorScore(events,m,complete){
- const delay=complete.beat_grid?.onset_delay||0,notes=[],unassigned=[],busy=Array(6).fill(0);
+ const delay=complete.beat_grid?.onset_delay||0,notes=[],unassigned=[],usedAtTick=new Set();let lastTick=null;
  for(const n of events.filter(n=>/guitar|distortion|overdriven/i.test(n.instrument)).sort((a,b)=>a.start_time-b.start_time)){
   const start=Math.max(0,n.start_time-delay),end=Math.min(m.duration,n.end_time-delay);if(end<=start)continue;
   const tick=Math.round(start*m.bpm*8),length=Math.max(1,Math.round((end-start)*m.bpm*8));
-  const candidates=OPEN.map((open,i)=>({string:i+1,fret:n.pitch-open,i})).filter(c=>c.fret>=0&&c.fret<=24&&busy[c.i]<=tick).sort((a,b)=>a.fret-b.fret);
-  if(!candidates.length){unassigned.push(n);continue}const c=candidates[0];busy[c.i]=tick+length;notes.push({id:crypto.randomUUID(),pitch:n.pitch,start_tick:tick,duration_ticks:length,string:c.string,fret:c.fret,voice:0,technique:'',start_seconds:start,duration_seconds:end-start});
+  if(lastTick!==tick){usedAtTick.clear();lastTick=tick;}
+  const candidates=OPEN.map((open,i)=>({string:i+1,fret:n.pitch-open,i})).filter(c=>c.fret>=0&&c.fret<=24&&!usedAtTick.has(c.i)).sort((a,b)=>a.fret-b.fret);
+  if(!candidates.length){unassigned.push(n);continue}const c=candidates[0];usedAtTick.add(c.i);notes.push({id:crypto.randomUUID(),pitch:n.pitch,start_tick:tick,duration_ticks:length,string:c.string,fret:c.fret,voice:0,technique:'',start_seconds:start,duration_seconds:end-start});
  }
  if(!notes.length)throw Error('Muscriptor returned no playable guitar notes.');
  const optimized=GuitarFingering.optimize(notes,{bpm:m.bpm,ppq:480});notes.splice(0,notes.length,...optimized);

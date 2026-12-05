@@ -36,10 +36,25 @@ test('Open strings do not count towards hand stretch',()=>{
  assert.equal(rank([{string:6,fret:0},{string:1,fret:7}],7)[1],0);
  assert.equal(rank([{string:6,fret:2},{string:1,fret:7}],2)[1],5);
 });
-test('Sustained notes keep their strings occupied and user edits remain fixed',()=>{
- const held={...note('held',64,1,0,0,960),techniqueSource:'user-edited'};
- const result=optimize([held,note('next',67,2,8,480)]);
- assert.equal(result[0].string,1);assert.equal(result[0].fret,0);assert.notEqual(result[1].string,1);
+test('A later attack can reuse a sustained string while preserving user placement',()=>{
+ const held={...note('held',40,6,0,0,960),techniqueSource:'user-edited'};
+ const source=[held,note('next',41,6,1,480)],snapshot=structuredClone(source),result=optimize(source);
+ assert.deepEqual(result.map(n=>[n.string,n.fret]),[[6,0],[6,1]]);
+ assert.equal(result[0].duration_ticks,480);assert.equal(result[1].duration_ticks,480);
+ assert.equal(result[0].techniqueSource,'user-edited');assert.deepEqual(source,snapshot);
+});
+test('Repeated pitches keep every attack and trim exact playback durations',()=>{
+ const source=[0,480,960].map((tick,i)=>({...note(String(i),40,6,0,tick,1440),start_seconds:tick/960,duration_seconds:1.5}));
+ const result=optimize(source);
+ assert.deepEqual(result.map(n=>n.start_tick),[0,480,960]);
+ assert.deepEqual(result.map(n=>n.duration_ticks),[480,480,1440]);
+ assert.deepEqual(result.map(n=>n.duration_seconds),[.5,.5,1.5]);
+});
+test('Reattacks preserve sustains on other strings and support tick-only timing',()=>{
+ const {truncateSustains}=require('../dist/fingering.js');
+ const result=truncateSustains([{...note('a',40,6,0,0,960),duration_seconds:1},note('b',64,1,0,240,960),note('c',41,6,1,480)]);
+ assert.equal(result[0].duration_ticks,480);assert.equal(result[0].duration_seconds,.5);
+ assert.equal(result[1].duration_ticks,960);
 });
 test('Unavoidable wide shape retains every note',()=>{
  const source=[note('low',41,6,1),note('high',88,1,24)];
