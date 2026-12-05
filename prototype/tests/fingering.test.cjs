@@ -4,6 +4,25 @@ const {optimize,OPEN,cost,distance,movement}=require('../dist/fingering.js');
 const {rank,compare}=require('../dist/fingering.js');
 const {movementBurden}=require('../dist/fingering.js');
 const note=(id,pitch,string,fret,start_tick=0,duration_ticks=480)=>({id,pitch,string,fret,start_tick,duration_ticks,technique:'h'});
+test('Compact major and minor triads support all inversions on every adjacent string set',()=>{
+ const {triadMatch}=require('../dist/fingering.js'),inversions=new Set();let count=0;
+ for(let string=6;string>=3;string--)for(let a=0;a<=12;a++)for(let b=0;b<=12;b++)for(let c=0;c<=12;c++){
+  const notes=[a,b,c].map((fret,i)=>note(String(i),OPEN[string-i-1]+fret,string-i,fret));
+  const pitches=notes.map(n=>n.pitch).sort((x,y)=>x-y),intervals=[pitches[1]-pitches[0],pitches[2]-pitches[1]].join(',');
+  const expected=['4,3','3,5','5,4','3,4','4,5','5,3'].includes(intervals);
+  const frets=[a,b,c].filter(f=>f>0),compact=!frets.length||Math.max(...frets)-Math.min(...frets)<=4;
+  assert.equal(triadMatch(notes),expected&&compact);
+  if(expected&&compact){inversions.add(intervals);count++;}
+ }
+ assert.equal(inversions.size,6);assert.ok(count>0);
+});
+test('Triad preference excludes power chords, extra notes and skipped strings',()=>{
+ const {triadMatch}=require('../dist/fingering.js');
+ assert.equal(triadMatch([note('c',60,3,5),note('e',64,2,5),note('g',67,1,3)]),true);
+ assert.equal(triadMatch([note('c',60,4,10),note('e',64,2,5),note('g',67,1,3)]),false);
+ assert.equal(triadMatch([note('c',48,5,3),note('g',55,4,5),note('c2',60,3,5)]),false);
+ assert.equal(triadMatch([note('c',60,3,5),note('e',64,2,5),note('g',67,1,3),note('b',59,4,9)]),false);
+});
 test('Fast transitions cost more than equal-distance transitions after a rest',()=>{
  const a=[{fret:1,string:6}],b=[{fret:4,string:2}];
  assert.equal(movementBurden(a,b,.125),20);

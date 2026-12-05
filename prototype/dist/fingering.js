@@ -4,10 +4,19 @@
  // Shapes are written low E to high E; null means an unused string.
  const openShapes=[[0,2,2,1,0,0],[0,2,2,0,0,0],[null,0,2,2,2,0],[null,0,2,2,1,0],[null,3,2,0,1,0],[null,null,0,2,3,2],[null,null,0,2,3,1],[3,2,0,0,0,3]];
  const moveableShapes=[[0,2,2,1,0,0],[0,2,2,0,0,0],[0,2,0,1,0,0],[null,0,2,2,2,0],[null,0,2,2,1,0],[null,0,2,0,2,0],[0,2,2,null,null,null],[null,0,2,2,null,null]];
+ // Recognize compact major/minor triads in any inversion on three adjacent strings.
+ function triadMatch(notes){
+  if(notes.length!==3||new Set(notes.map(n=>n.string)).size!==3)return false;
+  const strings=notes.map(n=>n.string),frets=notes.filter(n=>n.fret>0).map(n=>n.fret);
+  if(Math.max(...strings)-Math.min(...strings)!==2||(frets.length&&Math.max(...frets)-Math.min(...frets)>4))return false;
+  const pitches=notes.map(n=>n.pitch),pcs=new Set(pitches.map(p=>(p%12+12)%12));
+  if(pcs.size!==3||Math.max(...pitches)-Math.min(...pitches)>=12)return false;
+  return [...pcs].some(root=>pcs.has((root+7)%12)&&(pcs.has((root+3)%12)||pcs.has((root+4)%12)));
+ }
  function chordMatch(notes){
   if(notes.length<3)return false;
   const matches=(shape,offset)=>notes.every(n=>shape[6-n.string]!==null&&shape[6-n.string]+offset===n.fret);
-  return openShapes.some(shape=>matches(shape,0))||moveableShapes.some(shape=>Array.from({length:20},(_,i)=>i+1).some(offset=>matches(shape,offset)));
+  return triadMatch(notes)||openShapes.some(shape=>matches(shape,0))||moveableShapes.some(shape=>Array.from({length:20},(_,i)=>i+1).some(offset=>matches(shape,offset)));
  }
  function rank(notes,previous){
   const fretted=notes.filter(n=>n.fret>0),frets=fretted.map(n=>n.fret);
@@ -105,5 +114,5 @@
   const assignments=new Map();for(let state=beam[0];state;state=state.parent)for(const n of state.group)assignments.set(n.id,n);
   return truncateSustains(input.map(n=>({...assignments.get(n.id)})),{bpm,ppq});
  }
- const api={optimize,truncateSustains,cost,rank,compare,OPEN,distance,movement,movementBurden};if(typeof module!=='undefined')module.exports=api;else root.GuitarFingering=api;
+ const api={optimize,truncateSustains,triadMatch,cost,rank,compare,OPEN,distance,movement,movementBurden};if(typeof module!=='undefined')module.exports=api;else root.GuitarFingering=api;
 })(globalThis);
